@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pipehat: healthcare interop in one Rust binary</title>
+<meta name="description" content="HL7 to FHIR and back again, in one Rust binary. Types generated for every release of HL7 v2, FHIR and C-CDA, and HL7's own mapping guides run as tables.">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<nav aria-label="Main">
+  <a class="wordmark" href="/">|^ pipehat</a>
+  <a href="https://github.com/pipehat-org/pipehat">GitHub</a>
+</nav>
+<main>
+<h1>Healthcare interop in one Rust binary</h1>
+<p class="lead">HL7 v2 to FHIR and back again</p>
+<ul class="strip">
+  <li>Open source</li>
+  <li>0.x</li>
+  <li>No JVM or database</li>
+</ul>
+
+<h2>Every version has types!</h2>
+<p>Most libraries pick a popular release and treat the rest as strings. pipehat generates types from the documents that Health Level Seven International publishes for each standard's release.</p>
+<div class="table">
+<table>
+  <thead><tr><th>Standard</th><th>What pipehat covers</th><th>How deep</th></tr></thead>
+  <tbody>
+    <tr><td>HL7 v2</td><td><strong>2.1 to 2.9.1</strong></td><td>Segments, data types, message structures, events and code tables.</td></tr>
+    <tr><td>FHIR</td><td><strong>R4, R4B and R5</strong></td><td>Resource types, search parameters, and operation outcomes.</td></tr>
+    <tr><td>C-CDA</td><td><strong>R1.0 to 5.0.0</strong></td><td>A generated typed view for each template on generated CDA types.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Types plus an implementation guide form a bridge</h2>
+<p>HL7 also publishes implementation guides that say how to move from one standard to another. Once both sides are typed, an implementation guide is a mapping table. This is how pipehat reliably converts A to B.</p>
+<ul class="grid bridge">
+  <li><h3>HL7 v2 <span>→</span> FHIR</h3><p>HL7's v2-to-FHIR guide, 1.0.0. 325 of the 345 fields that it maps</p></li>
+  <li><h3>FHIR <span>→</span> HL7 v2</h3><p>The same guide, with its rows run backwards</p></li>
+  <li><h3>C-CDA <span>→</span> FHIR</h3><p>HL7's C-CDA on FHIR guide, 2.0.0. 12 of 12 mapping pages</p></li>
+</ul>
+
+<h2>The parts</h2>
+<p>Each part works alone. All of them are in the one binary.</p>
+<ul class="grid">
+  <li><h3>HL7 v2 engine</h3><p>MLLP in and out, repair rules in TOML, a durable message store that can replay messages.</p></li>
+  <li><h3>FHIR server</h3><p>Search, history, SMART, Bulk Data <code>$export</code>, and Subscriptions.</p></li>
+  <li><h3>Terminology</h3><p><code>$validate-code</code> and <code>$expand</code> in process over and the code systems you load.</p></li>
+  <li><h3>Patient matching</h3><p><code>$match</code> patients into a single record and <code>$merge</code> in a review queue safely.</p></li>
+  <li><h3>SQL on FHIR</h3><p>Analytical queries and bulk export over the durable resource store.</p></li>
+  <li><h3>C-CDA</h3><p>Check a document against the templates it claims then convert it to FHIR.</p></li>
+</ul>
+
+
+<section class="twin">
+<h2>The sum</h2>
+<p>Point a hospital's HL7 v2 feed to pipehat.  Authenticate pipehat as a backend service with the hospital's FHIR API.  <strong>What you just made is a hospital twin.</strong></strong></p>
+<p>The HL7 v2 feed tells you when something changes. The FHIR API answers when you ask. pipehat uses each for its job.</p>
+<ul>
+  <li><strong>The feed has no history.</strong> It starts the day the hospital turns it on.</li>
+  <li><strong>HL7 v2 has gaps!</strong> A lab result names the patient and the test sans insurance.</li>
+  <li><strong>pipehat fills the gaps</strong> in its FHIR store without blowing up your hospital client's API bill.  The alternative is you polling constantly.</li>
+</ul>
+</section>
+
+
+<h2>Questions</h2>
+<dl>
+  <dt>Is it ready for production?</dt>
+  <dd>Not yet. pipehat is 0.x. It runs on one node. We'd rather you try it and tell us what breaks.</dd>
+  <dt>How fast is it?</dt>
+  <dd><a href="https://github.com/pipehat-org/pipehat-performance">brrr</a>.</dd>
+  <dt>How is it tested?</dt>
+  <dd>Against suites other people wrote, such as the ONC Inferno tests for US Core, SMART App Launch and Bulk Data. The results are in the <a href="https://github.com/pipehat-org/pipehat-conformance">repository</a>.</dd>
+  <dt>Does it use real patient data?</dt>
+  <dd>Only under your control and infrastructure.</dd>
+</dl>
+
+<section class="callout">
+  <h2>You are responsible at 0.x</h2>
+  <ul>
+    <li>One writer node without clustering.</li>
+    <li>TLS and authentication before you open the API beyond loopback.</li>
+    <li>Encryption for the data directory.</li>
+  </ul>
+</section>
+</main>
+<footer>
+  <p>pipehat is 0.x and open source under the MIT license.</p>
+  <p>HL7 and FHIR are registered trademarks of Health Level Seven International. pipehat is not affiliated with or endorsed by HL7.</p>
+</footer>
+</body>
+</html>
