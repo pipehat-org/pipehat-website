@@ -4,96 +4,290 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>pipehat: healthcare interop in one Rust binary</title>
-<meta name="description" content="HL7 to FHIR and back again, in one Rust binary. Types generated for every release of HL7 v2, FHIR and C-CDA, and HL7's own mapping guides run as tables.">
+<meta name="description" content="HL7 v2, FHIR and C-CDA in one Rust binary: types for every release, and HL7's own mapping guides run as bridges between them. No JVM, no database server.">
+<link rel="canonical" href="https://pipehat.org/">
+<link rel="alternate" type="text/markdown" href="/index.md" title="This page as Markdown">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="pipehat">
+<meta property="og:title" content="pipehat: healthcare interop in one Rust binary">
+<meta property="og:description" content="HL7 v2, FHIR and C-CDA in one Rust binary: types for every release, and HL7's own mapping guides run as bridges between them.">
+<meta property="og:url" content="https://pipehat.org/">
+<meta property="og:image" content="https://pipehat.org/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="pipehat: healthcare interop in one Rust binary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060b07">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,400..700&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/fonts/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
-<nav aria-label="Main">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<nav class="bar" aria-label="Main">
   <a class="wordmark" href="/">|^ pipehat</a>
+  <a href="https://github.com/pipehat-org/pipehat/blob/main/docs/guide/quickstart.md">Quickstart</a>
+  <a href="https://github.com/pipehat-org/pipehat/blob/main/docs/guide/README.md">Guide</a>
   <a href="https://github.com/pipehat-org/pipehat">GitHub</a>
 </nav>
-<main>
-<h1>Healthcare interop in one Rust binary</h1>
-<p class="lead">HL7 v2 to FHIR and back again</p>
+</header>
+<main id="main">
+
+<section class="hero" aria-labelledby="top">
+<h1 id="top">Healthcare interop in one Rust binary</h1>
+<p class="lead">pipehat reads and writes every release of HL7 v2, FHIR and C-CDA, and converts between them the way HL7's own implementation guides say.</p>
 <ul class="strip">
-  <li>Open source</li>
+  <li>MIT or Apache-2.0</li>
+  <li>One binary</li>
+  <li>No JVM or database server</li>
   <li>0.x</li>
-  <li>No JVM or database</li>
 </ul>
 
-<h2>Every version has types!</h2>
-<p>Most libraries pick a popular release and treat the rest as strings. pipehat generates types from the documents that Health Level Seven International publishes for each standard's release.</p>
+<div class="term">
+  <div class="term-bar">glucose.hl7: a synthetic lab result</div>
+<pre><code><span class="p">$</span> <span class="k">tr '\r' '\n' &lt; glucose.hl7</span>
+MSH|^~\&amp;|LAB|HOSP|EHR|HOSP|20261113084500||ORU^R01|MSG0004|P|2.5.1
+PID|1||4001^^^HOSP^MR||SAMPLE^FAKE||19600606|F
+PV1|1|O
+OBR|1||FL0004|2345-7^Glucose^LN
+OBX|1|NM|2345-7^Glucose^LN||95|mg/dL^mg/dL^UCUM|70-99|N|||F
+
+<span class="p">$</span> <span class="k">pipehat q "OBX.where(OBX-3.1 = '2345-7').5" glucose.hl7</span>
+95
+
+<span class="p">$</span> <span class="k">pipehat q --as fhir "Observation.value" glucose.hl7</span>
+{"value":95,"unit":"mg/dL","system":"http://unitsofmeasure.org","code":"mg/dL"}
+
+<span class="p">$</span> <span class="k">pipehat fhir to-fhir glucose.hl7 --out glucose.ndjson | jq -c '{messages, resources, fhir_errors}'</span>
+{"messages":1,"resources":9,"fhir_errors":0}</code></pre>
+</div>
+<p class="caption">One HL7 v2 message, queried with FHIRPath as v2, then as the FHIR R4 it converts to, then written out as a FHIR Bundle of nine resources. Real output of pipehat 0.1.0 (commit 1d91537).</p>
+
+<div class="install" id="install">
+  <div class="install-head"><strong>Build from source</strong><span>No release yet. Rust 1.95 or newer.</span></div>
+<pre><code>git clone https://github.com/pipehat-org/pipehat &amp;&amp; cd pipehat
+cargo build --release --locked -p pipehat-cli
+export PATH="$PWD/target/release:$PATH"</code></pre>
+</div>
+<div class="actions">
+  <a class="btn" href="https://github.com/pipehat-org/pipehat/blob/main/docs/guide/quickstart.md">Run the quickstart</a>
+  <a class="btn quiet" href="https://github.com/pipehat-org/pipehat/blob/main/docs/guide/README.md">Read the guide</a>
+</div>
+<p class="agents">For agents: <a href="/index.md">this page as Markdown</a> and <a href="/llms.txt">llms.txt</a>.</p>
+</section>
+
+<section class="sec" id="types" aria-labelledby="types-h">
+<p class="eyebrow">01 <span>/ Types</span></p>
+<h2 id="types-h">Every release has types</h2>
+<p>Most libraries pick a popular release and treat the rest as strings. pipehat generates Rust types from the definitions HL7 publishes for each release of each standard.</p>
 <div class="table">
 <table>
-  <thead><tr><th>Standard</th><th>What pipehat covers</th><th>How deep</th></tr></thead>
+  <thead><tr><th>Standard</th><th>Releases</th><th>What is typed</th></tr></thead>
   <tbody>
-    <tr><td>HL7 v2</td><td><strong>2.1 to 2.9.1</strong></td><td>Segments, data types, message structures, events and code tables.</td></tr>
-    <tr><td>FHIR</td><td><strong>R4, R4B and R5</strong></td><td>Resource types, search parameters, and operation outcomes.</td></tr>
-    <tr><td>C-CDA</td><td><strong>R1.0 to 5.0.0</strong></td><td>A generated typed view for each template on generated CDA types.</td></tr>
+    <tr><td>HL7 v2</td><td class="n">2.1 to 2.9.1</td><td>Segments, data types, message structures, events and code tables. The parser is zero-copy.</td></tr>
+    <tr><td>FHIR</td><td class="n">R4, R4B, R5</td><td>Resources, search parameters and operation outcomes. Each official example of each release parses and serializes exactly.</td></tr>
+    <tr><td>C-CDA</td><td class="n">R1.0 to 5.0.0</td><td>A typed view of each template, on generated CDA types, and the Companion Guides.</td></tr>
+    <tr><td>FHIRPath</td><td class="n">N1 2.0.0</td><td>Over the FHIR types, and over HL7 v2 messages with <code>pipehat q</code>.</td></tr>
   </tbody>
 </table>
 </div>
+</section>
 
-<h2>Types plus an implementation guide form a bridge</h2>
-<p>HL7 also publishes implementation guides that say how to move from one standard to another. Once both sides are typed, an implementation guide is a mapping table. This is how pipehat reliably converts A to B.</p>
-<ul class="grid bridge">
-  <li><h3>HL7 v2 <span>→</span> FHIR</h3><p>HL7's v2-to-FHIR guide, 1.0.0. 325 of the 345 fields that it maps</p></li>
-  <li><h3>FHIR <span>→</span> HL7 v2</h3><p>The same guide, with its rows run backwards</p></li>
-  <li><h3>C-CDA <span>→</span> FHIR</h3><p>HL7's C-CDA on FHIR guide, 2.0.0. 12 of 12 mapping pages</p></li>
-</ul>
-
-<h2>The parts</h2>
-<p>Each part works alone. All of them are in the one binary.</p>
+<section class="sec" id="bridges" aria-labelledby="bridges-h">
+<p class="eyebrow">02 <span>/ Bridges</span></p>
+<h2 id="bridges-h">Two sets of types and a guide make a bridge</h2>
+<p>HL7 also publishes implementation guides that say how to move from one standard to another. Once both sides are typed, a guide is a mapping table that pipehat runs. Where a guide has no row, pipehat uses a hand rule that cites the HL7 text it comes from.</p>
 <ul class="grid">
-  <li><h3>HL7 v2 engine</h3><p>MLLP in and out, repair rules in TOML, a durable message store that can replay messages.</p></li>
-  <li><h3>FHIR server</h3><p>Search, history, SMART, Bulk Data <code>$export</code>, and Subscriptions.</p></li>
-  <li><h3>Terminology</h3><p><code>$validate-code</code> and <code>$expand</code> in process over and the code systems you load.</p></li>
-  <li><h3>Patient matching</h3><p><code>$match</code> patients into a single record and <code>$merge</code> in a review queue safely.</p></li>
-  <li><h3>SQL on FHIR</h3><p>Analytical queries and bulk export over the durable resource store.</p></li>
-  <li><h3>C-CDA</h3><p>Check a document against the templates it claims then convert it to FHIR.</p></li>
-</ul>
-
-
-<section class="twin">
-<h2>The sum</h2>
-<p>Point a hospital's HL7 v2 feed to pipehat.  Authenticate pipehat as a backend service with the hospital's FHIR API.  <strong>What you just made is a hospital twin.</strong></strong></p>
-<p>The HL7 v2 feed tells you when something changes. The FHIR API answers when you ask. pipehat uses each for its job.</p>
-<ul>
-  <li><strong>The feed has no history.</strong> It starts the day the hospital turns it on.</li>
-  <li><strong>HL7 v2 has gaps!</strong> A lab result names the patient and the test sans insurance.</li>
-  <li><strong>pipehat fills the gaps</strong> in its FHIR store without blowing up your hospital client's API bill.  The alternative is you polling constantly.</li>
+  <li><h3>HL7 v2 <span class="arrow">→</span> FHIR R4</h3><p>HL7's v2-to-FHIR guide, 1.0.0, as the feed arrives. <code>pipehat fhir to-fhir</code></p><span class="fig"><strong>325 of 345</strong> v2.5.1 fields that the guide maps have an executable row</span></li>
+  <li><h3>FHIR R4 <span class="arrow">→</span> HL7 v2</h3><p>The same guide with its rows run backwards, to 2.5.1, 2.7, 2.8.2 or 2.9.1. <code>pipehat fhir to-v2</code></p></li>
+  <li><h3>C-CDA <span class="arrow">→</span> FHIR R4</h3><p>HL7's C-CDA on FHIR guide, 2.0.0. <code>pipehat cda to-fhir</code></p><span class="fig"><strong>12 of 12</strong> mapping pages; 417 CC0 examples with 0 validation issues</span></li>
+  <li><h3>FHIR R4 <span class="arrow">→</span> C-CDA 5.0.0</h3><p>The same guide in reverse. <code>pipehat cda from-fhir</code></p><span class="fig"><strong>21 of 37</strong> CC0 examples pass ONC's validator with no error</span></li>
 </ul>
 </section>
 
+<section class="sec" id="speed" aria-labelledby="speed-h">
+<p class="eyebrow">03 <span>/ Speed</span></p>
+<h2 id="speed-h">Durable at nearly 10,000 messages a second</h2>
+<p>The HL7 v2 engine writes each message to disk before it acknowledges it. These numbers are with seven repair rules running and 30% of the traffic needing a repair. A change to a hot path has to pass a benchmark gate.</p>
+<figure>
+<svg viewBox="0 0 640 190" role="img" aria-labelledby="bars-t bars-d">
+  <title id="bars-t">Acknowledged messages per second by number of senders</title>
+  <desc id="bars-d">1 sender: 1,340. 8 senders: 9,754. 64 senders: 37,528. Durable channel with seven repair rules.</desc>
+  <text class="d-s" x="0" y="34">1 sender</text>
+  <rect class="d-bar" x="110" y="18" width="12" height="26"/>
+  <text class="d-t" x="132" y="37">1,340</text>
+  <text class="d-s" x="0" y="94">8 senders</text>
+  <rect class="d-barhot" x="110" y="78" width="88" height="26"/>
+  <text class="d-t" x="208" y="97">9,754</text>
+  <text class="d-s" x="0" y="154">64 senders</text>
+  <rect class="d-bar" x="110" y="138" width="440" height="26"/>
+  <text class="d-t" x="560" y="157">37,528</text>
+</svg>
+<figcaption>Acknowledged messages per second, durable channel, seven repair rules. One sender waits on one disk sync per message; more senders share them.</figcaption>
+</figure>
+<ul class="metrics">
+  <li><span class="label">Throughput</span><span class="value">9,754/s</span><span class="what">Messages stored, repaired and acknowledged, from 8 senders.</span></li>
+  <li><span class="label">Latency</span><span class="value">&lt; 2 ms</span><span class="what">ACK p99 at 8 senders, in every recorded run (1.80 to 1.84 ms).</span></li>
+  <li><span class="label">Memory</span><span class="value">36 MiB</span><span class="what">Peak resident memory of <code>pipehat serve</code> at 8 senders.</span></li>
+  <li><span class="label">Repairs</span><span class="value">0.7 to 4.3%</span><span class="what">What the seven rules cost in throughput against plain pass-through.</span></li>
+  <li><span class="label">Push</span><span class="value">8.7 ms</span><span class="what">FHIR Subscription push latency p99, with 1,000 Subscriptions.</span></li>
+</ul>
+<p class="small">Engine: 2026-11-30, commit 15012ac, median of three runs, each a fresh <code>pipehat serve</code> on an AMD Ryzen 9 9950X with a local NVMe disk, synthetic traffic only. Record: <a href="https://github.com/pipehat-org/pipehat/blob/main/bench/RESULTS-engine.md">bench/RESULTS-engine.md</a>. Subscriptions: 2026-12-11, commit 652aed6b. Comparisons with other servers and crates are in <a href="https://github.com/pipehat-org/pipehat-performance">pipehat-performance</a>.</p>
+</section>
 
-<h2>Questions</h2>
-<dl>
-  <dt>Is it ready for production?</dt>
-  <dd>Not yet. pipehat is 0.x. It runs on one node. We'd rather you try it and tell us what breaks.</dd>
-  <dt>How fast is it?</dt>
-  <dd><a href="https://github.com/pipehat-org/pipehat-performance">brrr</a>.</dd>
-  <dt>How is it tested?</dt>
-  <dd>Against suites other people wrote, such as the ONC Inferno tests for US Core, SMART App Launch and Bulk Data. The results are in the <a href="https://github.com/pipehat-org/pipehat-conformance">repository</a>.</dd>
-  <dt>Does it use real patient data?</dt>
-  <dd>Only under your control and infrastructure.</dd>
-</dl>
+<section class="sec" id="repairs" aria-labelledby="repairs-h">
+<p class="eyebrow">04 <span>/ Repairs</span></p>
+<h2 id="repairs-h">Your bytes stay your bytes</h2>
+<p>Real feeds are messy, so pipehat repairs them with rules written in TOML, not scripts. If no rule changes a message, it leaves exactly as it arrived.</p>
+<pre><code><span class="c"># Some senders omit the patient class; default to outpatient.</span>
+[[repair]]
+id    = "default-patient-class"
+at    = "PV1-2"
+do    = "set_if_empty"
+value = "O"</code></pre>
+<div class="sub">
+  <div><span class="kicker">Check</span><h3>Rules meet samples first</h3><p><code>pipehat repair check</code> runs the rules over your sample messages and fails on a rule that never fires, unless you mark it.</p></div>
+  <div><span class="kicker">Settle</span><h3>One pass is final</h3><p>A rule set that could change a message differently on a second pass never loads.</p></div>
+  <div><span class="kicker">Explain</span><h3>Every edit is on record</h3><p><code>pipehat replay</code> shows each stored message as byte-identical, or lists each edit: rule, field, before and after.</p></div>
+</div>
+</section>
 
-<section class="callout">
-  <h2>You are responsible at 0.x</h2>
-  <ul>
-    <li>One writer node without clustering.</li>
-    <li>TLS and authentication before you open the API beyond loopback.</li>
-    <li>Encryption for the data directory.</li>
-  </ul>
+<section class="sec" id="parts" aria-labelledby="parts-h">
+<p class="eyebrow">05 <span>/ Parts</span></p>
+<h2 id="parts-h">One binary, and a crate for each part</h2>
+<p>Each part works alone, and each is also a Rust library crate. All of them are in the one binary.</p>
+<ul class="grid">
+  <li><h3>HL7 v2 engine</h3><p>MLLP in and out, repair rules in TOML, a durable message store, routing and replay.</p></li>
+  <li><h3>FHIR server</h3><p>R4, R4B and R5: search, client writes, history, time travel with <code>_at</code>, SMART App Launch, Bulk Data and Subscriptions.</p></li>
+  <li><h3>Terminology</h3><p><code>$expand</code>, <code>$validate-code</code>, <code>$lookup</code>, <code>$subsumes</code> and <code>$translate</code>, over FHIR packages and the code systems you load.</p></li>
+  <li><h3>Patient matching</h3><p><code>Patient/$match</code> scores candidate records, uncertain pairs wait in a review queue, and <code>$merge</code> joins records and can undo it.</p></li>
+  <li><h3>SQL on FHIR</h3><p>ViewDefinitions and SQL over NDJSON, or over the store at any point in time, on the command line and over HTTP.</p></li>
+  <li><h3>C-CDA</h3><p>Checks a document against the templates it claims, then converts it to FHIR.</p></li>
+</ul>
+</section>
+
+<section class="sec" id="twin" aria-labelledby="twin-h">
+<p class="eyebrow">06 <span>/ Twin</span></p>
+<h2 id="twin-h">A v2 feed in, a FHIR replica out</h2>
+<p>Point a hospital's HL7 v2 feed at pipehat, and connect pipehat to the hospital's FHIR API as a backend service. What you get is a hospital twin: a FHIR server that stays current with the hospital. The feed says when something changes, the API answers when asked, and pipehat uses each for its job.</p>
+<figure class="diagram">
+<svg viewBox="0 0 760 300" role="img" aria-labelledby="twin-t twin-d">
+  <title id="twin-t">How a hospital twin is built</title>
+  <desc id="twin-d">The hospital's HL7 v2 feed sends messages to pipehat over MLLP. pipehat stores and repairs each message, converts it to FHIR R4 with HL7's v2-to-FHIR guide, and keeps the result in its FHIR store. Heal reads what the feed missed from the hospital's FHIR API. Your apps read the twin through pipehat's FHIR API.</desc>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-head" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="ahh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="d-headhot" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+  <rect class="d-box" x="10" y="40" width="170" height="70"/>
+  <text class="d-t" x="24" y="70">Hospital</text>
+  <text class="d-s" x="24" y="92">HL7 v2 feed</text>
+  <rect class="d-box" x="10" y="190" width="170" height="70"/>
+  <text class="d-t" x="24" y="220">Hospital</text>
+  <text class="d-s" x="24" y="242">FHIR API</text>
+  <rect class="d-core" x="270" y="20" width="250" height="260"/>
+  <text class="d-a" x="288" y="46">|^ pipehat</text>
+  <text class="d-t" x="288" y="84">Channel</text>
+  <text class="d-s" x="288" y="104">store, repair, ACK</text>
+  <text class="d-t" x="288" y="144">v2 to FHIR R4</text>
+  <text class="d-s" x="288" y="164">HL7's v2-to-FHIR rows</text>
+  <text class="d-t" x="288" y="204">FHIR store</text>
+  <text class="d-s" x="288" y="224">append-only, _at</text>
+  <text class="d-s" x="288" y="244">$explain, search</text>
+  <rect class="d-box" x="600" y="115" width="150" height="70"/>
+  <text class="d-t" x="614" y="145">Your apps</text>
+  <text class="d-s" x="614" y="167">FHIR R4 API</text>
+  <path class="d-hot" d="M180,75 L266,75" marker-end="url(#ahh)"/>
+  <text class="d-s" x="200" y="66">MLLP</text>
+  <path class="d-line" d="M266,225 L184,225" marker-end="url(#ah)"/>
+  <text class="d-s" x="196" y="216">heal</text>
+  <path class="d-hot" d="M520,150 L596,150" marker-end="url(#ahh)"/>
+</svg>
+<figcaption>The feed drives the twin. Heal reads the hospital's FHIR API only for what the feed missed. Where both have a value, the feed's value wins.</figcaption>
+</figure>
+<div class="sub">
+  <div><span class="kicker">History</span><h3>The feed starts today</h3><p>A v2 feed has no history before the day it was turned on. Heal reads the earlier record from the FHIR API when the feed shows a new patient.</p></div>
+  <div><span class="kicker">Gaps</span><h3>The feed leaves things out</h3><p>A lab result names the patient and the test, but not the insurance. Heal fills gaps when change events or a dangling reference show something missing.</p></div>
+  <div><span class="kicker">Cost</span><h3>Heal asks much less</h3><p>On the open demo, heal reached the same end state as per-patient polling with 4,428 queries instead of 152,549.</p></div>
+  <div><span class="kicker">Trace</span><h3>Every element has a source</h3><p><code>$explain</code> traces an element back to its v2 field and message bytes, and <code>_at</code> reads the twin at any point of the feed.</p></div>
+</div>
+<p>On PhysioNet's open MIMIC-IV demo, 100 patients become 235,663 v2 messages. All 21 checks, across 9 FHIR resource types, pass an element-by-element diff against the FHIR edition of the same patients (2026-12-12). Run it yourself from the <a href="https://github.com/pipehat-org/hospital-twin">hospital-twin repository</a>, or read the <a href="https://github.com/pipehat-org/pipehat/blob/main/docs/guide/twin.md">twin guide</a>.</p>
+</section>
+
+<section class="sec" id="proof" aria-labelledby="proof-h">
+<p class="eyebrow">07 <span>/ Proof</span></p>
+<h2 id="proof-h">Tested against suites other people wrote</h2>
+<p>Each result below comes from a dated record with the pipehat commit it ran on. A number changes only when its record runs again.</p>
+<div class="table">
+<table>
+  <thead><tr><th>Suite</th><th>Result</th><th>Record</th></tr></thead>
+  <tbody>
+    <tr><td>Inferno US Core 6.1.0, FHIR API</td><td class="n">453 of 453</td><td>2026-12-13</td></tr>
+    <tr><td>Inferno SMART App Launch</td><td class="n">40 of 40</td><td>2026-12-13, and granular scopes 118 of 118</td></tr>
+    <tr><td>Inferno Bulk Data export</td><td class="n">40 of 40</td><td>2026-12-13, and Backend Services 8 of 8</td></tr>
+    <tr><td>HL7 tx-ecosystem, terminology</td><td class="n">800 of 800</td><td>2026-12-13</td></tr>
+    <tr><td>SQL on FHIR shared tests</td><td class="n">all</td><td>R4, R4B and R5, on each change</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="small">The outside suites' records are in <a href="https://github.com/pipehat-org/pipehat-conformance">pipehat-conformance</a>. The <a href="https://github.com/pipehat-org/pipehat/blob/main/docs/guide/README.md#measured">guide</a> lists every measured result with its date and commit.</p>
+</section>
+
+<section class="sec" id="boundary" aria-labelledby="boundary-h">
+<p class="eyebrow">08 <span>/ Boundary</span></p>
+<h2 id="boundary-h">What pipehat is not, yet</h2>
+<p>pipehat is 0.x and runs on one node. It is not ready for production; try it and tell us what breaks. Every example message on this site is synthetic, and pipehat runs on your own infrastructure, so real patient data stays under your control.</p>
+<div class="cols">
+  <div>
+    <h3>Use something else if you need</h3>
+    <ul>
+      <li>JavaScript transformers or Mirth channels.</li>
+      <li>A release build for Windows or Alpine (musl).</li>
+      <li>HL7 v2 to FHIR R4B or R5. The v2 conversion writes R4.</li>
+      <li>A heal that has read a real hospital's FHIR API. So far it has read a simulated source.</li>
+    </ul>
+  </div>
+  <div class="yours">
+    <h3>You are responsible at 0.x for</h3>
+    <ul>
+      <li>One writer node without clustering.</li>
+      <li>TLS and authentication before you open the API beyond loopback.</li>
+      <li>Encryption for the data directory.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<section class="sec" id="start" aria-labelledby="start-h">
+<p class="eyebrow">09 <span>/ Start</span></p>
+<h2 id="start-h">Three minutes from build to replay</h2>
+<p>After the <a href="#install">build</a>, paste these lines into bash or zsh in an empty directory. 200 synthetic messages go through a channel with seven repair rules, and <code>replay</code> shows what each rule did.</p>
+<pre><code>pipehat init demo &amp;&amp; cd demo
+pipehat repair check rules/
+pipehat repair explain --show-values rules/ rules/corpus/legacy-registration.hl7
+pipehat bench sink --listen 127.0.0.1:6662 --save out.bin &amp;
+pipehat serve --config pipehat.toml --data-dir data/ &amp;
+pipehat bench corpus --count 200 --dirty 0.3 --out traffic.bin
+pipehat bench run --target 127.0.0.1:6661 --corpus traffic.bin --duration 2 --rate 100
+kill %2 &amp;&amp; wait %2
+kill %1 &amp;&amp; wait %1
+pipehat replay --config pipehat.toml --data-dir data/ --since today --show-values</code></pre>
+<div class="actions">
+  <a class="btn" href="https://github.com/pipehat-org/pipehat/blob/main/docs/guide/quickstart.md">Run the quickstart</a>
+  <a class="btn quiet" href="https://github.com/pipehat-org/pipehat">Read the code</a>
+</div>
 </section>
 </main>
 <footer>
-  <p>pipehat is 0.x and open source under the MIT license.</p>
-  <p>HL7 and FHIR are registered trademarks of Health Level Seven International. pipehat is not affiliated with or endorsed by HL7.</p>
+  <p>© 2026 Nathan Sutton. pipehat is open source under the MIT or Apache-2.0 license, at your option.</p>
+  <p>HL7, CDA and FHIR are registered trademarks of Health Level Seven International. pipehat is not affiliated with or endorsed by HL7.</p>
+  <p class="links">
+    <a href="/index.md">Markdown</a>
+    <a href="/llms.txt">llms.txt</a>
+    <a href="https://github.com/pipehat-org/pipehat/blob/main/LICENSE-MIT">License</a>
+    <a href="https://github.com/pipehat-org/pipehat/blob/main/SECURITY.md">Security</a>
+    <a href="https://github.com/pipehat-org/pipehat">GitHub</a>
+  </p>
 </footer>
 </body>
 </html>

@@ -1,0 +1,30 @@
+# pipehat
+
+> Healthcare interop in one Rust binary. pipehat reads and writes every release of HL7 v2 (2.1 to 2.9.1), FHIR (R4, R4B, R5) and C-CDA (R1.0 to 5.0.0), and converts between them the way HL7's own implementation guides say. MIT or Apache-2.0. 0.x: one node, not ready for production. No release yet; build from source with Rust 1.95 or newer.
+
+All example messages on pipehat.org are synthetic. Never send real patient data to an issue tracker or a public service.
+
+## This site
+
+- [pipehat.org as Markdown](https://pipehat.org/index.md): the whole home page, with every measured number, its date and its commit
+
+## Docs
+
+- [README](https://github.com/pipehat-org/pipehat/blob/main/README.md): types, bridges, parts, measured results, install
+- [Quickstart](https://github.com/pipehat-org/pipehat/blob/main/docs/guide/quickstart.md): one message received, repaired, delivered and explained, in about three minutes
+- [Guide](https://github.com/pipehat-org/pipehat/blob/main/docs/guide/README.md): one page for each feature, and the table of measured results
+- [The hospital twin](https://github.com/pipehat-org/pipehat/blob/main/docs/guide/twin.md): a v2 feed in, a FHIR R4 replica out
+- [Configuration](https://github.com/pipehat-org/pipehat/blob/main/docs/guide/config.md): each key of pipehat.toml
+- [AGENTS.md](https://github.com/pipehat-org/pipehat/blob/main/AGENTS.md): how coding agents work in the repository
+
+## Records
+
+- [Engine benchmark](https://github.com/pipehat-org/pipehat/blob/main/bench/RESULTS-engine.md): durable HL7 v2 throughput and latency
+- [pipehat-conformance](https://github.com/pipehat-org/pipehat-conformance): Inferno US Core, SMART App Launch, Bulk Data, and the ONC C-CDA validator
+- [pipehat-performance](https://github.com/pipehat-org/pipehat-performance): comparisons with other servers and crates
+- [hospital-twin](https://github.com/pipehat-org/hospital-twin): the twin on PhysioNet's open MIMIC-IV demo
+
+## Optional
+
+- [Security policy](https://github.com/pipehat-org/pipehat/blob/main/SECURITY.md)
+- [Changelog](https://github.com/pipehat-org/pipehat/blob/main/CHANGELOG.md)

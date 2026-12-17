@@ -3,28 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Not found — pipehat</title>
+<title>Not found: pipehat</title>
 <meta name="description" content="This page does not exist.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#060b07">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,400..700&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/fonts/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
-<nav aria-label="Main">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<nav class="bar" aria-label="Main">
   <a class="wordmark" href="/">|^ pipehat</a>
-  <a href="/start/">Get started</a>
-  <a href="/security/">Security</a>
+  <a href="https://github.com/pipehat-org/pipehat/blob/main/docs/guide/quickstart.md">Quickstart</a>
+  <a href="https://github.com/pipehat-org/pipehat/blob/main/docs/guide/README.md">Guide</a>
   <a href="https://github.com/pipehat-org/pipehat">GitHub</a>
 </nav>
-<main>
-<h1>Not found</h1>
-<p>That page isn't here. Try the <a href="/">home page</a>.</p>
+</header>
+<main id="main">
+<section class="hero" aria-labelledby="top">
+<p class="eyebrow">404 <span>/ Not found</span></p>
+<h1 id="top">That page isn't here</h1>
+<p class="lead">Try the <a href="/">home page</a>, or start with the <a href="https://github.com/pipehat-org/pipehat/blob/main/docs/guide/quickstart.md">quickstart</a>.</p>
+</section>
 </main>
 <footer>
-  <p>pipehat is 0.x and open source under the MIT license. All example messages are synthetic.</p>
-  <p>HL7 and FHIR are registered trademarks of Health Level Seven International. pipehat is not affiliated with or endorsed by HL7.</p>
+  <p>© 2026 Nathan Sutton. pipehat is open source under the MIT or Apache-2.0 license, at your option.</p>
+  <p>HL7, CDA and FHIR are registered trademarks of Health Level Seven International. pipehat is not affiliated with or endorsed by HL7.</p>
+  <p class="links">
+    <a href="/index.md">Markdown</a>
+    <a href="/llms.txt">llms.txt</a>
+    <a href="https://github.com/pipehat-org/pipehat/blob/main/LICENSE-MIT">License</a>
+    <a href="https://github.com/pipehat-org/pipehat/blob/main/SECURITY.md">Security</a>
+    <a href="https://github.com/pipehat-org/pipehat">GitHub</a>
+  </p>
 </footer>
 </body>
 </html>
